@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { onMounted, ref, watch } from "vue";
 
 import type { OpenSourceFileView } from "@/types";
 
@@ -7,6 +7,7 @@ import type { OpenSourceFileView } from "@/types";
  * 代码面板（渐进增强，ADR-030 §6）：
  * - 首屏/SSG/降级：纯文本 <pre>（SEO 拿到源码文本，无 JS 也可读）；
  * - 挂载后：Shiki 高亮替换（确定性输出，同版本同主题两侧一致）；
+ * - 切换文件时重新高亮（watch——onMounted 只跑一次，复查修复）；
  * - 未知语言回退 plaintext。
  */
 const props = defineProps<{ file: OpenSourceFileView }>();
@@ -42,31 +43,49 @@ function resolveLang(language: string): string {
   if (normalized === "js") return "javascript";
   if (normalized === "ts") return "typescript";
   if (normalized === "py") return "python";
-  if (
-    normalized === "text" ||
-    normalized === "plaintext" ||
-    normalized === "plain"
-  ) {
-    return "plaintext";
-  }
   return "plaintext";
 }
 
-onMounted(async () => {
-  try {
-    const { createHighlighter } = await import("shiki");
-    const highlighter = await createHighlighter({
+/** 高亮器单例（懒加载；语言按需装载并缓存） */
+let highlighterPromise: Promise<import("shiki").Highlighter> | null = null;
+
+async function ensureHighlighter(
+  lang: string,
+): Promise<import("shiki").Highlighter> {
+  highlighterPromise ??= import("shiki").then(({ createHighlighter }) =>
+    createHighlighter({
       themes: ["github-dark-default"],
-      langs: [resolveLang(props.file.language)],
-    });
+      langs: [lang],
+    }),
+  );
+  const highlighter = await highlighterPromise;
+  if (!highlighter.getLoadedLanguages().includes(lang)) {
+    await highlighter.loadLanguage(
+      lang as Parameters<typeof highlighter.loadLanguage>[0],
+    );
+  }
+  return highlighter;
+}
+
+async function highlight(): Promise<void> {
+  html.value = null;
+  try {
+    const lang = resolveLang(props.file.language);
+    const highlighter = await ensureHighlighter(lang);
     html.value = highlighter.codeToHtml(props.file.content, {
-      lang: resolveLang(props.file.language),
+      lang,
       theme: "github-dark-default",
     });
   } catch {
     /* 高亮失败保持纯文本——内容始终可读 */
   }
-});
+}
+
+onMounted(() => void highlight());
+watch(
+  () => props.file.path,
+  () => void highlight(),
+);
 </script>
 
 <template>
