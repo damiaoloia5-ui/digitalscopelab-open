@@ -1,0 +1,25 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+coverage/
+
+# vite cache
+.vite/
+
+# env — secrets are never committed
+.env
+.env.local
+.env.*.local
+
+# logs & os noise
+*.log
+.DS_Store
+Thumbs.db
+
+# mimosa 本地 hook 状态（工具产物，不入库）
+.mimosa/
+
+# 本仓为 npm 管理（package-lock.json）；误跑 pnpm 生成的锁文件不入库
+pnpm-lock.yaml
