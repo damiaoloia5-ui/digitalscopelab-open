@@ -149,4 +149,31 @@ const langLabel = computed(() => (locale.value === "en" ? "中文" : "English"))
   border-color: var(--accent);
   color: var(--accent);
 }
+
+/* W1-C9：≤640px 头部换行收纳（320/375 实测 header__nav min-content 384px
+   撑破视口 +64px）——品牌行与导航行自然换行，不做抽屉（仅三链接一语言钮）；
+   语言钮触控高度顺带到 40px 档 */
+@media (max-width: 640px) {
+  .header__inner {
+    flex-wrap: wrap;
+    height: auto;
+    padding-block: 10px;
+    row-gap: 8px;
+    width: min(1080px, 100% - 32px);
+  }
+
+  .header__nav {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .header__link {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+
+  .header__lang {
+    padding: 8px 12px;
+  }
+}
 </style>
