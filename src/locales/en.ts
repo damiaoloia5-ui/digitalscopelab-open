@@ -39,7 +39,7 @@ const en: Record<MessageKey, string> = {
     "No English description for this project yet — showing the original Chinese text.",
   aboutTitle: "Downloading & Verifying",
   footerNote:
-    "Everything here is written by one author. Other ecosystem products:",
+    "Everything here is written by one author — every release file carries a sha256 checksum.",
   notFound: "Page not found",
   notFoundHint: "Nothing lives at this address.",
   goHome: "Back to home",

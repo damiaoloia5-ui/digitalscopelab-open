@@ -32,7 +32,7 @@ const zh = {
   backToProjects: "← 返回项目列表",
   enNotProvided: "该项目暂未提供英文介绍，以下为中文原文。",
   aboutTitle: "下载与校验说明",
-  footerNote: "只发布我自己写的东西。生态其他产品：",
+  footerNote: "只发布我自己写的东西——每个发行包都附 sha256 校验值。",
   notFound: "页面不存在",
   notFoundHint: "这个地址没有对应的内容。",
   goHome: "回到首页",
