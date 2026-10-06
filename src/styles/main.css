@@ -1,3 +1,4 @@
+@import "./dsl-tokens.css";
 /**
  * DigitalScope Open 全局样式（ADR-030）：
  * 设计令牌 + 排版 + 背景氛围元素（渐变色斑，非纯网格）+ Markdown 排版。
