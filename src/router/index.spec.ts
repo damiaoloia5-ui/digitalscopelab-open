@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { includedRoutes, routes } from "./index";
-import { loadBuildProjects } from "../services/build-content";
 
 /** 路由树与 SSG 包含路由 */
 describe("routes", () => {
@@ -39,17 +38,22 @@ describe("includedRoutes（local 源）", () => {
 describe("loadBuildProjects", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
+    vi.resetModules();
   });
 
   it("默认 local：返回空列表（诚实空态）", async () => {
     vi.stubEnv("OPEN_CONTENT_SOURCE", "");
-    expect(await loadBuildProjects()).toEqual([]);
+    vi.resetModules();
+    expect(
+      await (await import("../services/build-content")).loadBuildProjects(),
+    ).toEqual([]);
   });
 
-  it("cms 源失败回退 local（静态站永远可构建）", async () => {
+  it("cms 源配置无效会中止构建，不回退本地空内容", async () => {
     vi.stubEnv("OPEN_CONTENT_SOURCE", "cms");
     vi.stubEnv("OPEN_CMS_API", "https://unreachable-invalid.example");
-    const projects = await loadBuildProjects();
-    expect(projects).toEqual([]);
+    await expect(
+      (await import("../services/build-content")).loadBuildProjects(),
+    ).rejects.toThrow("origin");
   });
 });

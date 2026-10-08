@@ -6,7 +6,7 @@ import type { OpenProjectView } from "@/types";
  * 同 SEC-HARDEN-02 origin 边界模式）。
  *
  * 与 main 的关键差异：**空 bundle 是合法状态**（尚无已上架项目 ≠ 失败），
- * 仅在 bundle 缺失/请求失败时抛错 → provider 回退本地空源。
+ * 仅在 bundle 缺失/请求失败时抛错并中止构建。
  */
 
 /** 允许的 CMS origin（部署契约，非猜测）：生产 api + 本机构建机固定端口 */
@@ -49,7 +49,7 @@ export async function loadCmsProjects(): Promise<readonly OpenProjectView[]> {
     throw new Error("OPEN_CMS_API 未配置");
   }
   // 先校验 origin（返回冻结常量），后取 token / 构造请求；
-  // 不合规配置在任何网络请求发起之前抛错 → provider 回退本地内容源。
+  // 不合规配置在任何网络请求发起之前抛错 → 中止构建。
   const canonicalOrigin = resolveCmsEndpoint(baseUrl);
   const token = process.env.OPEN_CMS_TOKEN;
   if (token === undefined || token.length === 0) {
@@ -69,7 +69,7 @@ export async function loadCmsProjects(): Promise<readonly OpenProjectView[]> {
     headers: { "X-CMS-Token": token },
     signal: AbortSignal.timeout(15_000),
     // redirect:'error'：快照端点为直连 API，任何 30x 一律视为失败
-    // → 回退本地内容源，杜绝经重定向把 token 带往其他 origin。
+    // → 中止构建，杜绝经重定向把 token 带往其他 origin。
     redirect: "error",
   });
   if (!response.ok) {
